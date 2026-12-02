@@ -65,7 +65,7 @@ function stopSweep() {
   controls.sweep.textContent = "Quét";
 }
 
-function sweepComparison() {
+function sweepComparison({loop = false} = {}) {
   if (sweepFrame !== null) {
     stopSweep();
     return;
@@ -75,16 +75,29 @@ function sweepComparison() {
   controls.sweep.textContent = "Dừng";
   const started = performance.now();
   const initial = Number(controls.split.value);
+  const lead = 650;
+  const travel = 2300;
 
   function animate(now) {
     const elapsed = now - started;
-    const [from, to, progress] = elapsed < 650 ? [initial, 12, elapsed / 650]
-      : elapsed < 2950 ? [12, 88, (elapsed - 650) / 2300]
-        : [88, 50, Math.min(1, (elapsed - 2950) / 650)];
-    const smooth = (1 - Math.cos(Math.PI * Math.max(0, progress))) / 2;
+    let from = 12;
+    let to = 88;
+    let phase = (elapsed - lead) / travel;
+    if (elapsed < lead) {
+      from = initial;
+      to = 12;
+      phase = Math.max(0, elapsed / lead);
+    } else if (loop) {
+      phase %= 2;
+    } else if (phase >= 1) {
+      from = 88;
+      to = 50;
+      phase = Math.min(1, (elapsed - lead - travel) / lead);
+    }
+    const smooth = (1 - Math.cos(Math.PI * phase)) / 2;
     controls.split.value = Math.round(from + (to - from) * smooth);
     applySplit();
-    if (elapsed >= 3600) stopSweep();
+    if (!loop && elapsed >= 2 * lead + travel) stopSweep();
     else sweepFrame = requestAnimationFrame(animate);
   }
 
@@ -97,6 +110,7 @@ function setPresentation(enabled) {
   controls.present.setAttribute("aria-pressed", String(enabled));
   controls["present-label"].textContent = enabled ? "Thoát trình chiếu" : "Trình chiếu";
   if (enabled) window.scrollTo(0, 0);
+  else stopSweep();
 }
 
 function resetZoom() {
@@ -254,13 +268,13 @@ function render() {
 }
 
 function releaseURLs() {
-  stopSweep();
   temporaryURLs.forEach((url) => URL.revokeObjectURL(url));
   temporaryURLs = [];
 }
 
 function selectSample(key, sample, {keepFraming = false} = {}) {
   if (busy) return;
+  if (!keepFraming) stopSweep();
   releaseURLs();
   activeSample = key;
   paper.setImage();
@@ -321,6 +335,7 @@ async function selectFile(file, method, scale) {
     return;
   }
 
+  stopSweep();
   releaseURLs();
   temporaryURLs.push(url);
   item = { name: file.name, file, input: url, inputSize: [preview.naturalWidth, preview.naturalHeight] };
@@ -497,7 +512,7 @@ controls.run.addEventListener("click", run);
 controls["use-sample"].addEventListener("click", useSample);
 controls.present.addEventListener("click", () => setPresentation(!document.body.classList.contains("presentation")));
 controls.present.disabled = true;
-controls.sweep.addEventListener("click", sweepComparison);
+controls.sweep.addEventListener("click", () => sweepComparison());
 controls.split.addEventListener("input", () => {
   stopSweep();
   applySplit();
@@ -506,14 +521,24 @@ controls.split.addEventListener("pointerdown", stopSweep);
 document.addEventListener("keydown", (event) => {
   if (!document.body.classList.contains("presentation")) return;
   if (event.key === "Escape") {
-    stopSweep();
     setPresentation(false);
     controls.present.focus();
     return;
   }
 
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === " " && !busy && item?.result && !reduceMotion.matches) {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (view !== "compare") {
+      view = "compare";
+      renderView();
+    }
+    sweepComparison({loop: true});
+    return;
+  }
+
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   const count = visibleSamples.length;
   if (busy || !activeSample || count < 2) return;
 
