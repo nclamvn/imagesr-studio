@@ -259,7 +259,7 @@ function releaseURLs() {
   temporaryURLs = [];
 }
 
-function selectSample(key, sample) {
+function selectSample(key, sample, {keepFraming = false} = {}) {
   if (busy) return;
   releaseURLs();
   activeSample = key;
@@ -271,9 +271,11 @@ function selectSample(key, sample) {
     baseline: asset(key, "bicubic"), result: asset(key, "imagesr"),
   };
   view = "compare";
-  controls.split.value = 50;
-  applySplit();
-  resetZoom();
+  if (!keepFraming) {
+    controls.split.value = 50;
+    applySplit();
+    resetZoom();
+  }
   updateSampleControls();
   showStatus();
   render();
@@ -502,10 +504,25 @@ controls.split.addEventListener("input", () => {
 });
 controls.split.addEventListener("pointerdown", stopSweep);
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !document.body.classList.contains("presentation")) return;
-  stopSweep();
-  setPresentation(false);
-  controls.present.focus();
+  if (!document.body.classList.contains("presentation")) return;
+  if (event.key === "Escape") {
+    stopSweep();
+    setPresentation(false);
+    controls.present.focus();
+    return;
+  }
+
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const count = visibleSamples.length;
+  if (busy || !activeSample || count < 2) return;
+
+  event.preventDefault();
+  if (event.repeat) return;
+  const step = event.key === "ArrowRight" ? 1 : -1;
+  const next = (sampleIndex + step + count) % count;
+  previewSample(next);
+  selectSample(...visibleSamples[next], {keepFraming: true});
 });
 reduceMotion.addEventListener("change", () => {
   stopSweep();
