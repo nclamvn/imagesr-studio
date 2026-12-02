@@ -284,6 +284,16 @@ output { color: var(--accent); font-variant-numeric: tabular-nums; }
 .presentation .workspace { grid-template-columns: minmax(0, 1fr); }
 .presentation .intro, .presentation .rail, .presentation .source-link { display: none; }
 .presentation .stage { height: max(235px, calc(100dvh - 209px)); }
+.viewer.fullscreen-view { position: fixed; inset: 0; z-index: 10; }
+.viewer:is(:fullscreen, .fullscreen-view) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--matte);
+}
+.viewer:is(:fullscreen, .fullscreen-view) .stage { height: 100%; }
+.viewer:is(:fullscreen, .fullscreen-view) :is(.viewer-head, .viewer-foot) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .run.loading::before { animation: none; }

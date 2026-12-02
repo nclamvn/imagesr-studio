@@ -4,7 +4,7 @@ import {checkResponse, unpack} from "./studio-api.js";
 
 const byId = (id) => document.getElementById(id);
 const controls = Object.fromEntries([
-  "image-title", "dimensions", "provenance", "stage", "frame", "result", "left", "baseline",
+  "image-title", "dimensions", "provenance", "viewer", "stage", "frame", "result", "left", "baseline",
   "divider", "split", "tags", "left-label", "right-label", "reference-btn", "zoom", "download", "drop", "file",
   "creativity-settings", "creativity", "creativity-value", "engine", "engine-note", "run", "status", "baseline-score-label", "bicubic-score", "imagesr-score", "method-score-label", "score-note",
   "portrait-options", "portrait-advice", "portrait-switch", "use-sample", "connection", "connection-label",
@@ -28,6 +28,7 @@ let view = "compare";
 let zoom = 1;
 let busy = false;
 let sweepFrame = null;
+let fullscreenChanging = false;
 let uploadScale = 2;
 let localAvailable = false;
 let swinirAvailable = false;
@@ -111,6 +112,24 @@ function setPresentation(enabled) {
   controls["present-label"].textContent = enabled ? "Thoát trình chiếu" : "Trình chiếu";
   if (enabled) window.scrollTo(0, 0);
   else stopSweep();
+}
+
+async function toggleFullscreen() {
+  if (fullscreenChanging) return;
+  const viewer = controls.viewer;
+  const entering = viewer.classList.toggle("fullscreen-view");
+  if (!entering && document.fullscreenElement !== viewer) return;
+  if (entering && !document.fullscreenEnabled) return;
+
+  fullscreenChanging = true;
+  try {
+    if (entering) await viewer.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch {
+    // The recording view can still fill the tab if native fullscreen is unavailable.
+  } finally {
+    fullscreenChanging = false;
+  }
 }
 
 function resetZoom() {
@@ -521,12 +540,24 @@ controls.split.addEventListener("pointerdown", stopSweep);
 document.addEventListener("keydown", (event) => {
   if (!document.body.classList.contains("presentation")) return;
   if (event.key === "Escape") {
+    if (controls.viewer.classList.contains("fullscreen-view")) {
+      event.preventDefault();
+      void toggleFullscreen();
+      return;
+    }
     setPresentation(false);
     controls.present.focus();
     return;
   }
 
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    if (!event.repeat) void toggleFullscreen();
+    return;
+  }
+
+  if (event.shiftKey) return;
   if (event.key === " " && !busy && item?.result && !reduceMotion.matches) {
     event.preventDefault();
     if (event.repeat) return;
