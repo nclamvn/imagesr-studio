@@ -6,10 +6,11 @@ const byId = (id) => document.getElementById(id);
 const controls = Object.fromEntries([
   "image-title", "dimensions", "provenance", "stage", "frame", "result", "left", "baseline",
   "divider", "split", "tags", "left-label", "right-label", "reference-btn", "zoom", "download", "drop", "file",
-  "creativity-settings", "creativity", "creativity-value", "engine", "engine-note", "run", "status", "baseline-score-label", "bicubic-score", "imagesr-score", "method-score-label", "score-note", "samples",
+  "creativity-settings", "creativity", "creativity-value", "engine", "engine-note", "run", "status", "baseline-score-label", "bicubic-score", "imagesr-score", "method-score-label", "score-note",
   "portrait-options", "portrait-advice", "portrait-switch", "use-sample", "connection", "connection-label",
   "online-engine", "evidence", "evidence-title", "scores", "sample-credit", "present", "present-label", "sweep",
-  "sample-topic", "sample-count", "sample-prev", "sample-next",
+  "samples-title", "sample-topic", "sample-browser", "sample-preview", "sample-image", "sample-name",
+  "sample-slider", "sample-position", "sample-prev", "sample-next",
 ].map((id) => [id, byId(id)]));
 const radios = [...document.querySelectorAll('[name="scale"]')];
 const views = [...document.querySelectorAll("[data-view]")];
@@ -20,6 +21,9 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 let item;
 let activeSample;
+let sampleEntries = [];
+let visibleSamples = [];
+let sampleIndex = 0;
 let view = "compare";
 let zoom = 1;
 let busy = false;
@@ -32,7 +36,8 @@ let limits = {};
 let temporaryURLs = [];
 const limit = 10 * 1024 * 1024;
 const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
-const asset = (key, kind) => `samples/${key}-${kind}.png`;
+let sampleFolder = new URLSearchParams(location.search).get("bo") === "quay" ? "samples/video" : "samples";
+const asset = (key, kind) => `${sampleFolder}/${key}-${kind}.png`;
 const fixedScale = (method) => ["swinir", "paper", "portrait", "restore"].includes(method);
 const portraitEngine = () => item?.portraitEngine ?? "swinir";
 const selectedEngine = () => controls.engine.value === "portrait" ? portraitEngine() : controls.engine.value;
@@ -171,8 +176,7 @@ function setBusy(next, caption = "Đang phóng ảnh…") {
   controls.file.disabled = next;
   controls.creativity.disabled = next;
   controls.engine.disabled = next;
-  controls["use-sample"].disabled = next;
-  controls.samples.querySelectorAll("button").forEach((button) => { button.disabled = next; });
+  updateSampleControls();
   updateEngine();
   controls.run.textContent = next ? caption : "Phóng ảnh";
   controls.run.classList.toggle("loading", next);
@@ -219,7 +223,6 @@ function render() {
     : `${sizes(item.inputSize)} px`;
   controls.provenance.hidden = Boolean(item.file);
   controls.provenance.textContent = item.provenance ?? "Ảnh mẫu";
-  controls["use-sample"].hidden = !activeSample;
   controls["reference-btn"].hidden = !item.reference;
   controls["reference-btn"].disabled = !item.reference;
   views.filter((button) => ["compare", "result"].includes(button.dataset.view))
@@ -271,20 +274,18 @@ function selectSample(key, sample) {
   controls.split.value = 50;
   applySplit();
   resetZoom();
-  controls.samples.querySelectorAll("button").forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.sample === activeSample ? "true" : "false");
-  });
+  updateSampleControls();
   showStatus();
   render();
 }
 
 async function useSample() {
-  if (!activeSample || busy) return;
-  const sample = item;
+  const [key, sample] = visibleSamples[sampleIndex] ?? [];
+  if (!sample || busy) return;
   let selected;
   setBusy(true, "Đang mở ảnh…");
   try {
-    const response = await fetch(sample.input);
+    const response = await fetch(asset(key, "input"));
     if (!response.ok) throw new Error("Chưa mở được ảnh mẫu.");
     selected = new File([await response.blob()], `${sample.name}.png`, {type: "image/png"});
   } catch (error) {
@@ -295,7 +296,8 @@ async function useSample() {
   if (!selected) return;
   const method = sample.engine === "restore"
     ? (restoreAvailable ? "restore" : "bicubic")
-    : sample.engine === "fidelity" ? "fidelity" : undefined;
+    : sample.engine === "swinir" ? (swinirAvailable ? "swinir" : "fidelity")
+      : sample.engine === "fidelity" ? "fidelity" : undefined;
   await selectFile(selected, method, method ? sample.scale : undefined);
 }
 
@@ -326,7 +328,7 @@ async function selectFile(file, method, scale) {
   paper.setImage(item.inputSize);
   view = "input";
   resetZoom();
-  controls.samples.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", "false"));
+  updateSampleControls();
   showStatus();
   render();
   void assessPortrait(preview);
@@ -554,60 +556,75 @@ try {
 }
 updateEngine();
 
-function updateSampleNavigation() {
-  const {scrollLeft, scrollWidth, clientWidth} = controls.samples;
-  controls["sample-prev"].disabled = scrollLeft < 1;
-  controls["sample-next"].disabled = scrollLeft + clientWidth >= scrollWidth - 1;
+function updateSampleControls() {
+  const count = visibleSamples.length;
+  controls["sample-topic"].disabled = busy || sampleEntries.length === 0;
+  controls["sample-preview"].disabled = controls["use-sample"].disabled = busy || count === 0;
+  controls["sample-slider"].disabled = busy || count < 2;
+  controls["sample-prev"].disabled = busy || sampleIndex === 0;
+  controls["sample-next"].disabled = busy || sampleIndex >= count - 1;
+  controls["sample-preview"].setAttribute(
+    "aria-pressed", String(Boolean(activeSample && visibleSamples[sampleIndex]?.[0] === activeSample)),
+  );
+}
+
+function previewSample(index) {
+  sampleIndex = Math.max(0, Math.min(index, visibleSamples.length - 1));
+  const [key, sample] = visibleSamples[sampleIndex] ?? [];
+  controls["sample-browser"].hidden = !sample;
+  if (sample) {
+    const preview = sample.hasReference === false ? "imagesr" : "reference";
+    controls["sample-image"].src = asset(key, sample.thumbnail ? "thumb" : preview);
+    controls["sample-name"].textContent = sample.name;
+    controls["sample-name"].title = sample.name;
+    controls["sample-preview"].setAttribute("aria-label", `So sánh ${sample.name}`);
+    controls["sample-slider"].max = visibleSamples.length;
+    controls["sample-slider"].value = sampleIndex + 1;
+    controls["sample-slider"].setAttribute("aria-valuetext", `${sampleIndex + 1} / ${visibleSamples.length}, ${sample.name}`);
+    controls["sample-position"].textContent = `${sampleIndex + 1} / ${visibleSamples.length}`;
+  }
+  updateSampleControls();
+}
+
+function choosePreview() {
+  const entry = visibleSamples[sampleIndex];
+  if (entry) selectSample(...entry);
 }
 
 function filterSamples() {
   const topic = controls["sample-topic"].value;
-  let visible = 0;
-  for (const sample of controls.samples.children) {
-    sample.hidden = Boolean(topic && sample.dataset.topic !== topic);
-    if (!sample.hidden) visible++;
-  }
-  controls["sample-count"].textContent = visible;
-  controls.samples.scrollLeft = 0;
-  updateSampleNavigation();
+  visibleSamples = sampleEntries.filter(([, sample]) => !topic || sample.topic === topic);
+  const index = visibleSamples.findIndex(([key]) => key === activeSample);
+  previewSample(index);
+  if (activeSample && index === -1) choosePreview();
 }
 
 controls["sample-topic"].addEventListener("change", filterSamples);
-controls.samples.addEventListener("scroll", updateSampleNavigation, {passive: true});
-new ResizeObserver(updateSampleNavigation).observe(controls.samples);
+controls["sample-preview"].addEventListener("click", choosePreview);
+controls["sample-slider"].addEventListener("input", (event) => previewSample(Number(event.currentTarget.value) - 1));
+controls["sample-slider"].addEventListener("change", choosePreview);
 for (const [id, direction] of [["sample-prev", -1], ["sample-next", 1]]) {
-  controls[id].addEventListener("click", () => controls.samples.scrollBy({
-    left: controls.samples.clientWidth * direction,
-    behavior: reduceMotion.matches ? "instant" : "smooth",
-  }));
+  controls[id].addEventListener("click", () => {
+    previewSample(sampleIndex + direction);
+    choosePreview();
+  });
 }
 
 try {
-  const response = await fetch("samples/results.json");
+  let response = await fetch(`${sampleFolder}/results.json`);
+  if (sampleFolder !== "samples" && response.status === 404) {
+    sampleFolder = "samples";
+    response = await fetch(`${sampleFolder}/results.json`);
+  }
   if (!response.ok) throw new Error("Không đọc được kết quả ảnh mẫu.");
   const samples = await response.json();
-  for (const [key, sample] of Object.entries(samples)) {
-    const button = document.createElement("button");
-    const thumbnail = new Image();
-    const preview = sample.hasReference === false ? "imagesr" : "reference";
-    thumbnail.alt = "";
-    thumbnail.loading = "lazy";
-    thumbnail.src = asset(key, sample.thumbnail ? "thumb" : preview);
-    button.type = "button";
-    button.className = "sample";
-    button.dataset.sample = key;
-    button.dataset.topic = sample.topic ?? "";
-    button.setAttribute("aria-label", `${sample.name} · ×${sample.scale}`);
-    button.append(thumbnail, document.createTextNode(sample.shortName ?? sample.name));
-    button.addEventListener("click", () => selectSample(key, sample));
-    controls.samples.append(button);
-  }
+  sampleEntries = Object.entries(samples);
   const topics = [...new Set(Object.values(samples).map((sample) => sample.topic).filter(Boolean))];
   topics.sort((a, b) => a.localeCompare(b, "vi"));
   for (const topic of topics) controls["sample-topic"].add(new Option(topic, topic));
+  if (sampleFolder === "samples/video") controls["samples-title"].textContent = "Mẫu quay";
   filterSamples();
-  const first = Object.entries(samples)[0];
-  if (first && !item && !busy) selectSample(...first);
+  if (!item && !busy) choosePreview();
 } catch {
   if (!item) controls.dimensions.textContent = "Không đọc được ảnh mẫu. Hãy chọn một ảnh trên máy.";
 }

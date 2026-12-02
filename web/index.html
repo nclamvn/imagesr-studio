@@ -69,7 +69,6 @@
           <span><strong>Chọn hoặc kéo ảnh vào đây</strong><small>PNG, JPG, WebP · Tối đa 10 MiB</small></span>
           <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
         </label>
-        <button id="use-sample" class="quiet-button sample-action" type="button" hidden>Dùng ảnh mẫu này</button>
         <label class="engine-label" for="engine">Phương pháp</label>
         <select id="engine" aria-describedby="engine-note">
           <optgroup label="Trên máy">
@@ -86,7 +85,7 @@
           </optgroup>
         </select>
         <p class="cloud" id="engine-note">Ảnh được xử lý trên máy Mac này.</p>
-        <fieldset>
+        <fieldset class="scale">
           <legend>Hệ số phóng</legend>
           <div class="segments">
             <label><input type="radio" name="scale" value="2" checked><span>×2</span></label>
@@ -123,16 +122,26 @@
         <p class="status" id="status" role="status" hidden></p>
         <section class="samples" aria-labelledby="samples-title">
           <div class="samples-head">
-            <h3 id="samples-title">Ảnh mẫu <span id="sample-count" class="sample-count"></span></h3>
+            <h3 id="samples-title">Ảnh mẫu</h3>
+            <select id="sample-topic" aria-label="Chủ đề ảnh mẫu" disabled>
+              <option value="">Tất cả chủ đề</option>
+            </select>
+          </div>
+          <div id="sample-browser" hidden>
             <div class="samples-tools">
-              <select id="sample-topic" aria-label="Chủ đề ảnh mẫu">
-                <option value="">Tất cả</option>
-              </select>
-              <button id="sample-prev" type="button" aria-label="Ảnh mẫu trước" aria-controls="samples" disabled>‹</button>
-              <button id="sample-next" type="button" aria-label="Ảnh mẫu tiếp theo" aria-controls="samples" disabled>›</button>
+              <button id="sample-prev" type="button" aria-label="Ảnh mẫu trước" aria-controls="sample-preview" disabled>‹</button>
+              <input type="range" id="sample-slider" min="1" max="1" value="1" aria-label="Vị trí trong thư viện ảnh mẫu">
+              <output id="sample-position" for="sample-slider"></output>
+              <button id="sample-next" type="button" aria-label="Ảnh mẫu tiếp theo" aria-controls="sample-preview" disabled>›</button>
+            </div>
+            <button type="button" class="sample-preview" id="sample-preview">
+              <img id="sample-image" alt="">
+            </button>
+            <div class="sample-caption">
+              <span id="sample-name"></span>
+              <button id="use-sample" class="quiet-button sample-action" type="button">Dùng ảnh mẫu này</button>
             </div>
           </div>
-          <div class="sample-list" id="samples"></div>
         </section>
       </section>
       <details id="evidence" class="evidence" hidden>

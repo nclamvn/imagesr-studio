@@ -32,7 +32,7 @@ Kandinsky tải khoảng 8,1 GB trọng số. SwinIR tải khoảng 84 MB. Bộ 
 
 ## Xem và trình chiếu
 
-- Chọn **Chủ đề ảnh mẫu** trong cột bên phải để tìm ảnh. Dùng mũi tên để lướt thư viện. Các ảnh mẫu được lưu cùng ứng dụng. [Nguồn ảnh và thông tin thử nghiệm](web/samples/SOURCES.md)
+- Chọn **Chủ đề ảnh mẫu** trong cột bên phải để tìm ảnh. Dùng thanh trượt hoặc phím mũi tên để duyệt khung xem trọn ảnh. Các ảnh mẫu được lưu cùng ứng dụng. [Nguồn ảnh và thông tin thử nghiệm](web/samples/SOURCES.md)
 - Chọn **Trình chiếu** để mở rộng khung ảnh cho video. Nhấn **Esc** để quay lại thiết lập.
 - Ở chế độ **So sánh**, kéo đường chia bằng chuột hoặc dùng phím mũi tên khi thanh chia có tiêu điểm. **Quét** tự di chuyển thanh chia một vòng. Studio ẩn thao tác tự quét khi hệ thống bật giảm chuyển động.
 - **Ảnh vào** và **Kết quả** cho xem riêng từng ảnh. Nút **1×** đổi độ phóng của khung xem. **Tải PNG** lưu ảnh kết quả theo hệ số xử lý.

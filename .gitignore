@@ -20,6 +20,7 @@ models/
 /studio-preview.png
 /scripts/measure.py
 /web/samples/results.local.json
+/web/samples/video/
 /web/samples/portrait-motion-*
 /web/samples/astronaut-*
 /web/samples/rocket-*
