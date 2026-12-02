@@ -9,6 +9,7 @@ const controls = Object.fromEntries([
   "creativity-settings", "creativity", "creativity-value", "engine", "engine-note", "run", "status", "baseline-score-label", "bicubic-score", "imagesr-score", "method-score-label", "score-note", "samples",
   "portrait-options", "portrait-advice", "portrait-switch", "use-sample", "connection", "connection-label",
   "online-engine", "evidence", "evidence-title", "scores", "sample-credit", "present", "present-label", "sweep",
+  "sample-topic", "sample-count", "sample-prev", "sample-next",
 ].map((id) => [id, byId(id)]));
 const radios = [...document.querySelectorAll('[name="scale"]')];
 const views = [...document.querySelectorAll("[data-view]")];
@@ -292,11 +293,13 @@ async function useSample() {
     setBusy(false);
   }
   if (!selected) return;
-  const method = sample.engine === "restore" && restoreAvailable ? "restore" : undefined;
-  await selectFile(selected, method);
+  const method = sample.engine === "restore"
+    ? (restoreAvailable ? "restore" : "bicubic")
+    : sample.engine === "fidelity" ? "fidelity" : undefined;
+  await selectFile(selected, method, method ? sample.scale : undefined);
 }
 
-async function selectFile(file, method) {
+async function selectFile(file, method, scale) {
   if (!file || busy) return;
   if (!allowed.has(file.type) || file.size > limit) {
     showStatus("Hãy chọn ảnh PNG, JPG hoặc WebP tối đa 10 MiB.", true);
@@ -319,6 +322,7 @@ async function selectFile(file, method) {
   item = { name: file.name, file, input: url, inputSize: [preview.naturalWidth, preview.naturalHeight] };
   activeSample = null;
   if (method) controls.engine.value = method;
+  if (scale && !fixedScale(controls.engine.value)) uploadScale = scale;
   paper.setImage(item.inputSize);
   view = "input";
   resetZoom();
@@ -550,6 +554,34 @@ try {
 }
 updateEngine();
 
+function updateSampleNavigation() {
+  const {scrollLeft, scrollWidth, clientWidth} = controls.samples;
+  controls["sample-prev"].disabled = scrollLeft < 1;
+  controls["sample-next"].disabled = scrollLeft + clientWidth >= scrollWidth - 1;
+}
+
+function filterSamples() {
+  const topic = controls["sample-topic"].value;
+  let visible = 0;
+  for (const sample of controls.samples.children) {
+    sample.hidden = Boolean(topic && sample.dataset.topic !== topic);
+    if (!sample.hidden) visible++;
+  }
+  controls["sample-count"].textContent = visible;
+  controls.samples.scrollLeft = 0;
+  updateSampleNavigation();
+}
+
+controls["sample-topic"].addEventListener("change", filterSamples);
+controls.samples.addEventListener("scroll", updateSampleNavigation, {passive: true});
+new ResizeObserver(updateSampleNavigation).observe(controls.samples);
+for (const [id, direction] of [["sample-prev", -1], ["sample-next", 1]]) {
+  controls[id].addEventListener("click", () => controls.samples.scrollBy({
+    left: controls.samples.clientWidth * direction,
+    behavior: reduceMotion.matches ? "instant" : "smooth",
+  }));
+}
+
 try {
   const response = await fetch("samples/results.json");
   if (!response.ok) throw new Error("Không đọc được kết quả ảnh mẫu.");
@@ -557,16 +589,23 @@ try {
   for (const [key, sample] of Object.entries(samples)) {
     const button = document.createElement("button");
     const thumbnail = new Image();
-    thumbnail.src = asset(key, sample.hasReference === false ? "imagesr" : "reference");
+    const preview = sample.hasReference === false ? "imagesr" : "reference";
     thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    thumbnail.src = asset(key, sample.thumbnail ? "thumb" : preview);
     button.type = "button";
     button.className = "sample";
     button.dataset.sample = key;
+    button.dataset.topic = sample.topic ?? "";
     button.setAttribute("aria-label", `${sample.name} · ×${sample.scale}`);
     button.append(thumbnail, document.createTextNode(sample.shortName ?? sample.name));
     button.addEventListener("click", () => selectSample(key, sample));
     controls.samples.append(button);
   }
+  const topics = [...new Set(Object.values(samples).map((sample) => sample.topic).filter(Boolean))];
+  topics.sort((a, b) => a.localeCompare(b, "vi"));
+  for (const topic of topics) controls["sample-topic"].add(new Option(topic, topic));
+  filterSamples();
   const first = Object.entries(samples)[0];
   if (first && !item && !busy) selectSample(...first);
 } catch {

@@ -15,7 +15,8 @@
     "engine": "restore",
     "seconds": 48.96,
     "provenance": "Rung mô phỏng",
-    "note": "Ảnh tạo bằng AI, rung được mô phỏng. Kết quả do Studio xử lý offline."
+    "note": "Ảnh tạo bằng AI, rung được mô phỏng. Kết quả do Studio xử lý offline.",
+    "topic": "Chân dung"
   },
   "coffee": {
     "name": "Tách cà phê",
@@ -36,7 +37,8 @@
     "source": "Apple MPS",
     "testedAt": "2026-11-29T13:53:38+07:00",
     "seconds": 38.71,
-    "engine": "local"
+    "engine": "local",
+    "topic": "Đồ vật"
   },
   "chart": {
     "name": "Bảng chuẩn có chữ nhỏ",
@@ -58,6 +60,291 @@
     "source": "https://kandinskylab-kandinsky-imagesr-2-0-demo.hf.space",
     "testedAt": "2026-11-29T06:20:30.724131+00:00",
     "seconds": 5.44,
-    "summary": "128 × 96 → 512 × 384 px · ×4 · Creativity 4"
+    "summary": "128 × 96 → 512 × 384 px · ×4 · Creativity 4",
+    "topic": "Giấy tờ"
+  },
+  "lib-nasa": {
+    "name": "Chân dung Eileen Collins",
+    "shortName": "Phi hành gia",
+    "topic": "Chân dung",
+    "thumbnail": true,
+    "input": [
+      128,
+      128
+    ],
+    "output": [
+      512,
+      512
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.05,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 25.6,
+      "imagesr": 26.21
+    }
+  },
+  "lib-cat": {
+    "name": "Mèo Chelsea",
+    "shortName": "Mèo",
+    "topic": "Động vật",
+    "thumbnail": true,
+    "input": [
+      225,
+      150
+    ],
+    "output": [
+      450,
+      300
+    ],
+    "engine": "fidelity",
+    "scale": 2,
+    "seconds": 0.03,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 34.51,
+      "imagesr": 34.88
+    }
+  },
+  "lib-sunflowers": {
+    "name": "Cánh đồng hướng dương",
+    "shortName": "Hướng dương",
+    "topic": "Thiên nhiên",
+    "thumbnail": true,
+    "input": [
+      160,
+      106
+    ],
+    "output": [
+      640,
+      424
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.05,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 25.37,
+      "imagesr": 25.67
+    }
+  },
+  "lib-hongkong": {
+    "name": "Mặt tiền ở Hồng Kông",
+    "shortName": "Hồng Kông",
+    "topic": "Kiến trúc",
+    "thumbnail": true,
+    "input": [
+      440,
+      280
+    ],
+    "output": [
+      880,
+      560
+    ],
+    "engine": "fidelity",
+    "scale": 2,
+    "seconds": 0.1,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 24.91,
+      "imagesr": 25.46
+    }
+  },
+  "lib-print": {
+    "name": "Trang in chữ nhỏ",
+    "shortName": "Trang in",
+    "topic": "Giấy tờ",
+    "thumbnail": true,
+    "input": [
+      112,
+      43
+    ],
+    "output": [
+      448,
+      172
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.01,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 26.88,
+      "imagesr": 27.25
+    }
+  },
+  "lib-clock": {
+    "name": "Đồng hồ rung khi chụp",
+    "shortName": "Đồng hồ",
+    "topic": "Đồ vật",
+    "thumbnail": true,
+    "input": [
+      400,
+      300
+    ],
+    "output": [
+      1600,
+      1200
+    ],
+    "engine": "restore",
+    "scale": 4,
+    "seconds": 24.37,
+    "note": "Ảnh chụp thật khi máy ảnh đang di chuyển. Có thể soi độ nhòe còn lại ở kim và vạch số.",
+    "hasReference": false,
+    "provenance": "Rung khi chụp"
+  },
+  "lib-tetons": {
+    "name": "Núi Tetons và sông Snake",
+    "shortName": "Núi Tetons",
+    "topic": "Thiên nhiên",
+    "thumbnail": true,
+    "input": [
+      180,
+      146
+    ],
+    "output": [
+      720,
+      584
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.08,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 27.19,
+      "imagesr": 27.48
+    }
+  },
+  "lib-eagle": {
+    "name": "Đại bàng vàng",
+    "shortName": "Đại bàng",
+    "topic": "Động vật",
+    "thumbnail": true,
+    "input": [
+      271,
+      300
+    ],
+    "output": [
+      542,
+      600
+    ],
+    "engine": "fidelity",
+    "scale": 2,
+    "seconds": 0.06,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 31.84,
+      "imagesr": 32.42
+    }
+  },
+  "lib-munich": {
+    "name": "Mặt tiền ở Munich",
+    "shortName": "Munich",
+    "topic": "Kiến trúc",
+    "thumbnail": true,
+    "input": [
+      120,
+      160
+    ],
+    "output": [
+      480,
+      640
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.06,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 22.83,
+      "imagesr": 23.05
+    }
+  },
+  "lib-camera": {
+    "name": "Người chụp ảnh đen trắng",
+    "shortName": "Người chụp",
+    "topic": "Chân dung",
+    "thumbnail": true,
+    "input": [
+      256,
+      256
+    ],
+    "output": [
+      512,
+      512
+    ],
+    "engine": "fidelity",
+    "scale": 2,
+    "seconds": 0.05,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 30.13,
+      "imagesr": 30.59
+    }
+  },
+  "lib-brick": {
+    "name": "Tường gạch",
+    "shortName": "Tường gạch",
+    "topic": "Họa tiết",
+    "thumbnail": true,
+    "input": [
+      128,
+      128
+    ],
+    "output": [
+      512,
+      512
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.04,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 28.15,
+      "imagesr": 29.03
+    }
+  },
+  "lib-grass": {
+    "name": "Chi tiết thảm cỏ",
+    "shortName": "Thảm cỏ",
+    "topic": "Họa tiết",
+    "thumbnail": true,
+    "input": [
+      128,
+      128
+    ],
+    "output": [
+      512,
+      512
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.05,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 19.94,
+      "imagesr": 20.15
+    }
+  },
+  "lib-hubble": {
+    "name": "Vùng trời sâu Hubble",
+    "shortName": "Hubble",
+    "topic": "Không gian",
+    "thumbnail": true,
+    "input": [
+      160,
+      140
+    ],
+    "output": [
+      640,
+      560
+    ],
+    "engine": "fidelity",
+    "scale": 4,
+    "seconds": 0.08,
+    "note": "Ảnh chụp được thu nhỏ bằng Lanczos để thử phóng ảnh ở cùng kích thước với ảnh tham chiếu.",
+    "psnr": {
+      "bicubic": 25.49,
+      "imagesr": 25.55
+    }
   }
 }

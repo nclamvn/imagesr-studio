@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f1f2f5">
-<title>ImageSR Studio</title>
+<title>Nét lên</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="studio.css">
 <script type="module" src="studio.js"></script>
@@ -14,7 +14,7 @@
   <div class="masthead-inner">
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
-      <span>ImageSR Studio</span>
+      <span>Nét lên</span>
     </div>
     <div class="header-tools">
       <span class="connection" id="connection" hidden><i aria-hidden="true"></i><span id="connection-label"></span></span>
@@ -122,7 +122,16 @@
         <button id="run" class="run" type="button" disabled>Phóng ảnh</button>
         <p class="status" id="status" role="status" hidden></p>
         <section class="samples" aria-labelledby="samples-title">
-          <h3 id="samples-title">Ảnh mẫu</h3>
+          <div class="samples-head">
+            <h3 id="samples-title">Ảnh mẫu <span id="sample-count" class="sample-count"></span></h3>
+            <div class="samples-tools">
+              <select id="sample-topic" aria-label="Chủ đề ảnh mẫu">
+                <option value="">Tất cả</option>
+              </select>
+              <button id="sample-prev" type="button" aria-label="Ảnh mẫu trước" aria-controls="samples" disabled>‹</button>
+              <button id="sample-next" type="button" aria-label="Ảnh mẫu tiếp theo" aria-controls="samples" disabled>›</button>
+            </div>
+          </div>
           <div class="sample-list" id="samples"></div>
         </section>
       </section>

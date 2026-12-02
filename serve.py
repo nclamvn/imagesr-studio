@@ -287,5 +287,5 @@ if __name__ == "__main__":
     parser.add_argument("--offline", action="store_true", help="Disable Hugging Face")
     options = parser.parse_args()
     with StudioServer(("127.0.0.1", options.port), offline=options.offline) as server:
-        print(f"ImageSR Studio • http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"Nét lên • http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
