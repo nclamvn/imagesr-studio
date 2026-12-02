@@ -1,6 +1,7 @@
 {
   "portrait-demo": {
     "name": "Chân dung rung nhòe",
+    "shortName": "Chân dung",
     "input": [
       360,
       480
@@ -39,6 +40,7 @@
   },
   "chart": {
     "name": "Bảng chuẩn có chữ nhỏ",
+    "shortName": "Chữ nhỏ",
     "input": [
       128,
       96

@@ -559,9 +559,11 @@ try {
     const thumbnail = new Image();
     thumbnail.src = asset(key, sample.hasReference === false ? "imagesr" : "reference");
     thumbnail.alt = "";
+    button.type = "button";
     button.className = "sample";
     button.dataset.sample = key;
-    button.append(thumbnail, document.createTextNode(sample.name + " · ×" + sample.scale));
+    button.setAttribute("aria-label", `${sample.name} · ×${sample.scale}`);
+    button.append(thumbnail, document.createTextNode(sample.shortName ?? sample.name));
     button.addEventListener("click", () => selectSample(key, sample));
     controls.samples.append(button);
   }
