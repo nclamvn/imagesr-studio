@@ -1,0 +1,4 @@
+RRDBNet is adapted from BasicSR by the BasicSR authors.
+Source commit 8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a.
+https://github.com/XPixelGroup/BasicSR/blob/8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a/basicsr/archs/rrdbnet_arch.py
+License Apache-2.0. Registry, training-only weight initialization, and external helpers were removed. Published Real-ESRGAN weights are loaded strictly for inference.

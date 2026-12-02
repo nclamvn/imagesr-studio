@@ -1,0 +1,61 @@
+{
+  "portrait-demo": {
+    "name": "Chân dung rung nhòe",
+    "input": [
+      360,
+      480
+    ],
+    "output": [
+      1440,
+      1920
+    ],
+    "scale": 4,
+    "hasReference": false,
+    "engine": "restore",
+    "seconds": 48.96,
+    "provenance": "Rung mô phỏng",
+    "note": "Ảnh tạo bằng AI, rung được mô phỏng. Kết quả do Studio xử lý offline."
+  },
+  "coffee": {
+    "name": "Tách cà phê",
+    "input": [
+      150,
+      100
+    ],
+    "output": [
+      600,
+      400
+    ],
+    "scale": 4,
+    "creativity": 4,
+    "psnr": {
+      "bicubic": 25.93,
+      "imagesr": 23.85
+    },
+    "source": "Apple MPS",
+    "testedAt": "2026-11-29T13:53:38+07:00",
+    "seconds": 38.71,
+    "engine": "local"
+  },
+  "chart": {
+    "name": "Bảng chuẩn có chữ nhỏ",
+    "input": [
+      128,
+      96
+    ],
+    "output": [
+      512,
+      384
+    ],
+    "scale": 4,
+    "creativity": 4,
+    "psnr": {
+      "bicubic": 18.15,
+      "imagesr": 21.61
+    },
+    "source": "https://kandinskylab-kandinsky-imagesr-2-0-demo.hf.space",
+    "testedAt": "2026-11-29T06:20:30.724131+00:00",
+    "seconds": 5.44,
+    "summary": "128 × 96 → 512 × 384 px · ×4 · Creativity 4"
+  }
+}
